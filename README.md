@@ -48,6 +48,12 @@ $a^2 + b^2 = c^2$
 
 ---
 
+### Remove boxes from pasted formulas
+
+Enable this option to paste `$\boxed{H \approx \frac{NI}{l_e}}$` as `$H \approx \frac{NI}{l_e}$`. It is off by default and applies to automatic paste conversion and **Paste with conversion**. The commands that convert existing notes keep their usual behavior.
+
+---
+
 ### ✅ Wrap matrix/align environments in `$$ … $$`
 
 Ensures multi-line math environments are recognized as display math.

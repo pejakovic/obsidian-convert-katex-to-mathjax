@@ -1,7 +1,10 @@
 import { App, Notice, Plugin, PluginSettingTab, Setting } from "obsidian";
 
+import { removeBoxesFromMath } from "./unbox";
+
 interface Katex2MathjaxConverterSettings {
   enableDefaultPasteConversion: boolean;
+  removeBoxedOnPaste: boolean;
   wrapMatrixEnvsInDisplayMath: boolean;
   plainParensAsDelimiters: boolean;
   plainBracketsAsDelimiters: boolean;
@@ -11,6 +14,7 @@ interface Katex2MathjaxConverterSettings {
 
 const DEFAULT_SETTINGS: Katex2MathjaxConverterSettings = {
   enableDefaultPasteConversion: true,
+  removeBoxedOnPaste: false,
   wrapMatrixEnvsInDisplayMath: true,
   plainParensAsDelimiters: false,
   plainBracketsAsDelimiters: false,
@@ -56,7 +60,7 @@ export default class Katex2MathJaxConverterPlugin extends Plugin {
 
         if (this.settings.enableDefaultPasteConversion && clipboardText) {
           evt.preventDefault();
-          const convertedText = convertKatexToMathJax(
+          const convertedText = convertPastedMath(
             clipboardText,
             this.settings
           );
@@ -70,7 +74,7 @@ export default class Katex2MathJaxConverterPlugin extends Plugin {
       name: "Paste with conversion",
       editorCallback: (editor) => {
         navigator.clipboard.readText().then((clipboardText) => {
-          const convertedText = convertKatexToMathJax(
+          const convertedText = convertPastedMath(
             clipboardText,
             this.settings
           );
@@ -109,6 +113,11 @@ export default class Katex2MathJaxConverterPlugin extends Plugin {
       },
     });
   }
+}
+
+function convertPastedMath(text: string, settings: Katex2MathjaxConverterSettings): string {
+  const markdown = convertKatexToMathJax(text, settings);
+  return settings.removeBoxedOnPaste ? removeBoxesFromMath(markdown) : markdown;
 }
 
 /** Top-level conversion: safe around code fences and links. */
@@ -491,6 +500,17 @@ class Katex2MathJaxConverterSettingTab extends PluginSettingTab {
         t.setValue(this.plugin.settings.enableDefaultPasteConversion)
          .onChange(async v => {
            this.plugin.settings.enableDefaultPasteConversion = v;
+           await this.plugin.saveSettings();
+         })
+      );
+
+    new Setting(containerEl)
+      .setName("Remove boxes from pasted formulas")
+      .setDesc("Remove the LaTeX \\boxed command when pasting a formula.")
+      .addToggle(t =>
+        t.setValue(this.plugin.settings.removeBoxedOnPaste)
+         .onChange(async v => {
+           this.plugin.settings.removeBoxedOnPaste = v;
            await this.plugin.saveSettings();
          })
       );
